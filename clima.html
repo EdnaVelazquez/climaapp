@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <title>APP CLIMA</title>
+
+    <style>
+        /* Fondo degradado azul */
+        body {
+            background: linear-gradient(to bottom, #e68c7c, #03e8f8);
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            padding-top: 50px;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class=" container text-center" class="border border-top-0">
+        <h1>APP CLIMA</h1>
+
+        <input class="inputCity" placeholder="CIUDAD" class="input-group mb-3">
+        <button id="btn" class="btn btn-danger">Buscar <i class="bi bi-search"></i></button>
+
+        <div id="container" class="mt-4 border border-dark rounded p-3 bg-white"></div>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script>
+        
+        buildHtml()
+        $('#btn').click(function () {
+            var city = $('.inputCity').val().trim();
+            const apiKey = 'eabab65e54b94dd09c0223613251109';
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+
+            if (city === "") {
+                $("#container").html('<div class="alert alert-warning">Por favor, escribe una ciudad.</div>');
+                return;
+            }
+
+            $.getJSON(url, function (data) {
+                if (data.error) {
+                    $("#container").html('<div class="alert alert-danger">Ciudad no encontrada.</div>');
+                } else {
+                    saveCache(data)
+                    buildHtml()
+                }
+            }).fail(function () {
+                $("#container").html('<div class="alert alert-danger">Error al obtener los datos. Intenta nuevamente.</div>');
+            });
+        });
+
+        function saveCache(data){
+        localStorage.setItem('locationName',data.location.name)
+        localStorage.setItem('currentIcon',data.current.condition.icon)
+        localStorage.setItem('currentTemp',data.current.temp_c)
+        localStorage.setItem('currentCondition',data.current.condition.text)
+        }
+        function buildHtml(){
+          const htmlClima = `
+                        <h4 class="mb-3">${localStorage.getItem("locationName")}</h4>
+                        <img src="https:${localStorage.getItem("currentIcon")}" alt="Clima">
+                        <p class="mt-2 mb-1">Temperatura: <strong>${localStorage.getItem("currentTemp")}°C</strong></p>
+                        <p class="mb-0">Condición: <em>${localStorage.getItem("currentCondition")}</em></p>
+                    `;
+                    $("#container").html(htmlClima);
+        }
+    </script>
+    </div>
+</body>
+
+</html>
